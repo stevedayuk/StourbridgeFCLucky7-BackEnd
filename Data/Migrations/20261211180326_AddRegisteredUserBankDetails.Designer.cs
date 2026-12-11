@@ -12,15 +12,15 @@ using StourbridgeFc.Lucky7.Data;
 namespace StourbridgeFc.Lucky7.Data.Migrations;
 
 [DbContext(typeof(Lucky7Context))]
-[Migration("20261211133321_AddRegisteredUserBankDetails")]
-partial class _20261211133321_AddRegisteredUserBankDetails
+[Migration("20261211180326_AddRegisteredUserBankDetails")]
+partial class _20261211180326_AddRegisteredUserBankDetails
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
+            .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -270,17 +270,16 @@ partial class _20261211133321_AddRegisteredUserBankDetails
                     .HasColumnName("address_line2");
 
                 b.Property<string>("BankAccountNumber")
-                    .IsRequired()
                     .HasMaxLength(8)
                     .HasColumnType("character varying(8)")
                     .HasColumnName("bank_account_number");
 
                 b.Property<string>("BankAccountReference")
-                    .HasColumnType("text")
+                    .HasMaxLength(18)
+                    .HasColumnType("character varying(18)")
                     .HasColumnName("bank_account_reference");
 
                 b.Property<string>("BankSortCode")
-                    .IsRequired()
                     .HasMaxLength(6)
                     .HasColumnType("character varying(6)")
                     .HasColumnName("bank_sort_code");

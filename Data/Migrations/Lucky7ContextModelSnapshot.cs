@@ -16,13 +16,13 @@ partial class Lucky7ContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261211133530_SetNewBankDetailsFieldsAsNullable";
+    public override string LastMigrationId => "20261211180326_AddRegisteredUserBankDetails";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
+            .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -277,7 +277,8 @@ partial class Lucky7ContextModelSnapshot : ModelSnapshot
                     .HasColumnName("bank_account_number");
 
                 b.Property<string>("BankAccountReference")
-                    .HasColumnType("text")
+                    .HasMaxLength(18)
+                    .HasColumnType("character varying(18)")
                     .HasColumnName("bank_account_reference");
 
                 b.Property<string>("BankSortCode")

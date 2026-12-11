@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace StourbridgeFc.Lucky7.Data.Migrations;
 
 /// <inheritdoc />
-public partial class _20261211133321_AddRegisteredUserBankDetails : Migration
+public partial class _20261211180326_AddRegisteredUserBankDetails : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -15,13 +15,13 @@ public partial class _20261211133321_AddRegisteredUserBankDetails : Migration
             table: "registered_users",
             type: "character varying(8)",
             maxLength: 8,
-            nullable: false,
-            defaultValue: "");
+            nullable: true);
 
         migrationBuilder.AddColumn<string>(
             name: "bank_account_reference",
             table: "registered_users",
-            type: "text",
+            type: "character varying(18)",
+            maxLength: 18,
             nullable: true);
 
         migrationBuilder.AddColumn<string>(
@@ -29,8 +29,7 @@ public partial class _20261211133321_AddRegisteredUserBankDetails : Migration
             table: "registered_users",
             type: "character varying(6)",
             maxLength: 6,
-            nullable: false,
-            defaultValue: "");
+            nullable: true);
     }
 
     /// <inheritdoc />
