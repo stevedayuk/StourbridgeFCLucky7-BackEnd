@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace StourbridgeFc.Lucky7.Data.Models;
 
 public class RegisteredUser
@@ -15,4 +17,10 @@ public class RegisteredUser
     public string? VerificationCode { get; set; }
     public DateTime? VerifiedDate { get; set; }
     public DateTime? ConfirmedDate { get; set; }
+    [MaxLength(6)]
+    public string? BankSortCode { get; set; }
+    [MaxLength(8)]
+    public string? BankAccountNumber { get; set; }
+    [MaxLength(18)]
+    public string? BankAccountReference { get; set; }
 }

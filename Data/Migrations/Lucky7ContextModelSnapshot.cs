@@ -16,13 +16,13 @@ partial class Lucky7ContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261125190959_AddReferralVisitTablesAndSeedData";
+    public override string LastMigrationId => "20261211133530_SetNewBankDetailsFieldsAsNullable";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0-rc.1.26425.128")
+            .HasAnnotation("ProductVersion", "11.0.0")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -270,6 +270,20 @@ partial class Lucky7ContextModelSnapshot : ModelSnapshot
                 b.Property<string>("AddressLine2")
                     .HasColumnType("text")
                     .HasColumnName("address_line2");
+
+                b.Property<string>("BankAccountNumber")
+                    .HasMaxLength(8)
+                    .HasColumnType("character varying(8)")
+                    .HasColumnName("bank_account_number");
+
+                b.Property<string>("BankAccountReference")
+                    .HasColumnType("text")
+                    .HasColumnName("bank_account_reference");
+
+                b.Property<string>("BankSortCode")
+                    .HasMaxLength(6)
+                    .HasColumnType("character varying(6)")
+                    .HasColumnName("bank_sort_code");
 
                 b.Property<DateTime?>("ConfirmedDate")
                     .HasColumnType("timestamp with time zone")

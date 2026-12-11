@@ -23,6 +23,13 @@ public class RegisteredUsersController : ControllerBase
         return isEntryConfirmed ? NoContent() : NotFound();
     }
     
+    [HttpGet("is-profile-complete")]
+    public async Task<ActionResult> HasUserEnteredBankDetailsAsync([FromQuery(Name = "code")] string verificationCode)
+    {
+        bool hasUserEnteredBankDetails = await _registeredUsersService.HasUserEnteredBankDetailsAsync(verificationCode);
+        return hasUserEnteredBankDetails ? NoContent() : NotFound();
+    }
+    
     [HttpGet("is-valid")]
     public async Task<ActionResult> IsVerificationCodeValid([FromQuery(Name = "code")] string verificationCode)
     {
@@ -51,6 +58,19 @@ public class RegisteredUsersController : ControllerBase
     {
         bool userRegistered = await _registeredUsersService.RegisterUserAsync(registerUser);
         return userRegistered ? Created() : BadRequest();
+    }
+    
+    [HttpPut("update-bank-details")]
+    public async Task<IActionResult> UpdateUserBankDetails(UpdateUserBankDetailsDto updateUserBankDetails)
+    {
+        bool isUserVerified =
+            await _registeredUsersService.IsUserVerificationCodeValidAsync(updateUserBankDetails.VerificationCode);
+        
+        if (isUserVerified is false)
+            return NotFound("No verified user found");
+        
+        bool userBankDetailsUpdated = await _registeredUsersService.UpdateUserBankDetailsAsync(updateUserBankDetails);
+        return userBankDetailsUpdated ? Ok() : BadRequest();
     }
 
     [HttpPost("confirm-entry")]
