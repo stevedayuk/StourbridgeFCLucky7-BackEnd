@@ -39,6 +39,16 @@ public class RegisteredUsersService
         await _dataContext.SaveChangesAsync();
         return true;
     }
+    
+    public async Task<bool> HasUserEnteredBankDetailsAsync(string verificationCode)
+    {
+        bool hasUserEnteredBankDetails = 
+            await _dataContext.RegisteredUsers.AnyAsync(u =>
+                u.VerificationCode == verificationCode && string.IsNullOrWhiteSpace(u.BankSortCode) == false &&
+                string.IsNullOrWhiteSpace(u.BankAccountNumber) == false);
+
+        return hasUserEnteredBankDetails;
+    }
 
     public async Task<bool> IsUserEntryConfirmedAsync(string verificationCode)
     {
@@ -80,6 +90,22 @@ public class RegisteredUsersService
         return true;
     }
 
+    public async Task<bool> UpdateUserBankDetailsAsync(UpdateUserBankDetailsDto updateUserBankDetails)
+    {
+        bool isUserVerificationCodeValid =
+            await IsUserVerificationCodeValidAsync(updateUserBankDetails.VerificationCode);
+
+        if (isUserVerificationCodeValid is false)
+            return false;
+
+        int recordsUpdated = await _dataContext.RegisteredUsers.Where(ru => ru.VerificationCode == updateUserBankDetails.VerificationCode)
+            .ExecuteUpdateAsync(p => p.SetProperty(ru => ru.BankSortCode, updateUserBankDetails.BankSortCode)
+                .SetProperty(ru => ru.BankAccountNumber, updateUserBankDetails.BankAccountNumber)
+                .SetProperty(ru => ru.BankAccountReference, updateUserBankDetails.BankAccountReference));
+        
+        return recordsUpdated == 1;
+    }
+
     public async Task<bool> SendEntryConfirmedEmailsAsync(string verificationCode)
     {
         RegisteredUserDto? registeredUser = await _dataContext.RegisteredUsers.Where(p => p.VerificationCode == verificationCode)
@@ -92,7 +118,10 @@ public class RegisteredUsersService
                 County = p.County,
                 Postcode = p.Postcode,
                 Email = p.Email,
-                Telephone = p.Telephone
+                Telephone = p.Telephone,
+                BankSortCode = p.BankSortCode ?? "Not provided",
+                BankAccountNumber = p.BankAccountNumber ?? "Not provided",
+                BankAccountReference = p.BankAccountReference
             }).FirstOrDefaultAsync();
 
         if (registeredUser is null)
@@ -170,6 +199,9 @@ public class RegisteredUsersService
             Postcode = registerUser.Postcode,
             Email = registerUser.Email,
             Telephone = registerUser.Telephone,
+            BankSortCode = registerUser.BankSortCode,
+            BankAccountNumber = registerUser.BankAccountNumber,
+            BankAccountReference = registerUser.BankAccountReference,
             VerificationCode = verificationCode
         };
 
@@ -251,6 +283,16 @@ public class RegisteredUsersService
 
         string telephone = string.IsNullOrWhiteSpace(registeredUser.Telephone) 
             ? "Not provided" : registeredUser.Telephone;
+        
+        // Ensure six digit source code includes dashes in the format of XX-XX-XX
+        string bankSortCode =
+            registeredUser.BankSortCode.Length == 6
+                ? $"{registeredUser.BankSortCode.Substring(0, 2)}-{registeredUser.BankSortCode.Substring(2, 2)}-{registeredUser.BankSortCode.Substring(4, 2)}"
+                : registeredUser.BankSortCode;
+
+        string bankAccountReference = string.IsNullOrWhiteSpace(registeredUser.BankAccountReference)
+            ? "Not provided"
+            : registeredUser.BankAccountReference;
 
         string emailTextContent = $"""
                                    A new member has signed up for the Lucky 7 draw and confirmed they've setup their standing order. Here are the details they registered with:
@@ -270,7 +312,10 @@ public class RegisteredUsersService
             .Replace("{{Name}}", registeredUser.Name)
             .Replace("{{Address}}", addressStringBuilder.ToString())
             .Replace("{{Email}}", registeredUser.Email)
-            .Replace("{{Telephone}}", telephone);
+            .Replace("{{Telephone}}", telephone)
+            .Replace("{{BankSortCode}}", bankSortCode)
+            .Replace("{{BankAccountNumber}}", registeredUser.BankAccountNumber)
+            .Replace("{{BankAccountReference}}", bankAccountReference);
         
         var sendSmtpEmail = new SendSmtpEmail
         {
