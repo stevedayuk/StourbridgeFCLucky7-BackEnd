@@ -72,11 +72,48 @@ public class RegisteredUsersService
         bool isUserRegistered = await IsUserRegisteredAsync(registerUser);
 
         if (isUserRegistered)
-            return false;
+        {
+            var registeredUserUpdated = await UpdateExistingRegisteredUserAsync(registerUser);
+            return registeredUserUpdated;
+        }
 
         string verificationCode = GenerateVerificationCode();
         await SaveUserInDatabaseAsync(registerUser, verificationCode);
         await SendUserVerificationEmailAsync(registerUser, verificationCode);
+        return true;
+    }
+
+    private async Task<bool> UpdateExistingRegisteredUserAsync(RegisterUserDto registerUser)
+    {
+        RegisteredUser? existingRegisteredUser =
+            await _dataContext.RegisteredUsers.FirstOrDefaultAsync(p =>
+                p.Email == registerUser.Email && string.IsNullOrWhiteSpace(p.VerificationCode) == false);
+        
+        if (existingRegisteredUser is null)
+            return false;
+
+        existingRegisteredUser.Name = registerUser.Name;
+        existingRegisteredUser.AddressLine1 = registerUser.AddressLine1;
+        existingRegisteredUser.AddressLine2 = registerUser.AddressLine2;
+        existingRegisteredUser.Town = registerUser.Town;
+        existingRegisteredUser.County = registerUser.County;
+        existingRegisteredUser.Postcode = registerUser.Postcode;
+        existingRegisteredUser.Telephone = registerUser.Telephone;
+        existingRegisteredUser.LastUpdatedDate = DateTime.UtcNow;
+
+        await _dataContext.SaveChangesAsync();
+
+        if (existingRegisteredUser.VerifiedDate is null)
+        {
+            // User not verified
+            SendReRegistrationPendingEmailAsync(existingRegisteredUser.VerificationCode!);
+        }
+        else
+        {
+            // User previously verified
+            SendDetailsUpdatedEmailAsync(existingRegisteredUser.VerificationCode!);
+        }
+        
         return true;
     }
 
@@ -177,13 +214,14 @@ public class RegisteredUsersService
         int rowsAffected = await _dataContext.SaveChangesAsync();
         return rowsAffected == 1;
     }
+    
+    private void SendDetailsUpdatedEmailAsync(string verificationCode)
+    {
+        throw new NotImplementedException();
+    }
 
     private async Task<bool> SendEntryConfirmedEmailAsync(ConfirmedUserDto confirmedUser)
     {
-        string portalUrl = _configuration["PortalUrls:SfcLucky7"] ??
-                           throw new InvalidConfigurationException(
-                               "PortalUrls:SfcLucky7 value not found in configuration.");
-        
         var apiInstance = new TransactionalEmailsApi();
 
         string emailTextContent = """
@@ -283,6 +321,11 @@ public class RegisteredUsersService
 
         CreateSmtpEmail result = await apiInstance.SendTransacEmailAsync(sendSmtpEmail);
         return string.IsNullOrWhiteSpace(result.MessageId) is false;
+    }
+    
+    private void SendReRegistrationPendingEmailAsync(string verificationCode)
+    {
+        throw new NotImplementedException();
     }
     
     private async Task<bool> SendUserVerifiedEmailAsync(VerifiedUserDto verifiedUser)

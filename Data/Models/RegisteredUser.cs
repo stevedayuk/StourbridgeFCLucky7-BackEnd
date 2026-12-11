@@ -15,4 +15,5 @@ public class RegisteredUser
     public string? VerificationCode { get; set; }
     public DateTime? VerifiedDate { get; set; }
     public DateTime? ConfirmedDate { get; set; }
+    public DateTime? LastUpdatedDate { get; set; }
 }
